@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>SEMOB • Estação da Lapa • Carnaval</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+    :root{
+      --bg:#070a12;
+      --panel:#0b1020;
+      --panel2:#0c1428;
+      --stroke:rgba(255,255,255,.10);
+      --text:#e9eefc;
+      --muted:rgba(233,238,252,.70);
+      --accent:#3bdcff;
+      --accent2:#8affc1;
+      --danger:#ff4d6d;
+      --shadow: 0 10px 28px rgba(0,0,0,.45);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html, body{height:100%;}
+    body{
+      margin:0;
+      overflow:hidden;
+      background: radial-gradient(1000px 600px at 20% 0%, rgba(59,220,255,.08), transparent 60%),
+                  radial-gradient(900px 600px at 90% 30%, rgba(138,255,193,.07), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    header{
+      height:64px;
+      padding:14px 22px;
+      border-bottom:1px solid var(--stroke);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+    }
+    .badge{
+      width:10px;height:10px;border-radius:999px;background:var(--accent);
+      box-shadow:0 0 0 6px rgba(59,220,255,.10);
+    }
+    .title h1{margin:0;font-size:16px;letter-spacing:.4px}
+    .title p{margin:2px 0 0;color:var(--muted);font-size:12px}
+    .meta{
+      text-align:right;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
+    }
+
+    .wrap{
+      padding:14px;
+      height: calc(100vh - 64px);
+      overflow:hidden;
+      max-width:none;
+      margin:0;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+      height:100%;
+      min-height:0;
+    }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 42%), var(--panel);
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:14px;
+      overflow:hidden;
+      min-height:0;
+    }
+
+    .left-col{
+      display:grid;
+      grid-template-rows: auto minmax(0,1fr) minmax(0,1fr);
+      gap:14px;
+      height:100%;
+      min-height:0;
+    }
+
+    .left-col .panel{
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+    }
+
+
+    .left-top{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-bottom:0;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(59,220,255,.07), rgba(0,0,0,0) 55%), var(--panel2);
+      border:1px solid var(--stroke);
+      border-radius:14px;
+      padding:14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card:before{
+      content:"";
+      position:absolute; inset:-60px -60px auto auto;
+      width:140px;height:140px;border-radius:999px;
+      background: radial-gradient(circle, rgba(59,220,255,.12), transparent 65%);
+      transform: rotate(18deg);
+    }
+    .card h3{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.3px}
+    .card .value{
+      font-size:34px;
+      font-weight:800;
+      letter-spacing:.3px;
+    }
+    .card .sub{
+      margin-top:6px;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .chart-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin:0 0 10px;
+      gap:8px;
+    }
+    .chart-title h2{
+      margin:0;
+      font-size:13px;
+      letter-spacing:.3px;
+      color:rgba(233,238,252,.92);
+    }
+    .pill{
+      font-size:11px;
+      color:rgba(233,238,252,.75);
+      border:1px solid var(--stroke);
+      padding:4px 8px;
+      border-radius:999px;
+      background: rgba(255,255,255,.02);
+      white-space:nowrap;
+    }
+
+    .section{
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+    }
+
+    .section .chart-box{flex:1; min-height:0; height:auto;}
+
+    .two-charts{
+      display:grid;
+      grid-template-rows: 1fr 1fr;
+      gap:14px;
+      height:100%;
+      min-height:0;
+    }
+
+    .two-charts .panel{
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+    }
+
+    canvas{width:100% !important; height:100% !important;}
+    .chart-box{flex:1; min-height:0; height:auto;}
+    .chart-box.big{flex:1; min-height:0; height:auto;}
+
+    @media (max-width: 1100px){
+      .grid{grid-template-columns:1fr;}
+      .wrap{height: calc(100vh - 64px);}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="badge"></div>
+      <div class="title">
+        <h1>SEMOB • Estação da Lapa (Carnaval)</h1>
+        <p>Saídas e chegadas por portal • Atualização automática</p>
+      </div>
+    </div>
+    <div class="meta">
+      <div id="status">Carregando…</div>
+      <div id="range"></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="grid">
+      
+      <!-- LEFT -->
+      <div class="left-col">
+        <!-- Passantes -->
+        <div class="panel passants-panel">
+          <div class="left-top">
+            <div class="card">
+              <h3>Total de passantes hoje</h3>
+              <div class="value" id="passToday">—</div>
+              <div class="sub" id="passTodaySub">—</div>
+            </div>
+            <div class="card">
+              <h3>Total de passantes (todos os dias)</h3>
+              <div class="value" id="passAll">—</div>
+              <div class="sub" id="passAllSub">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saídas geral -->
+        <div class="panel">
+          <div class="chart-title">
+            <h2>Saídas geral (por dia)</h2>
+            <div class="pill">2 portais de saída</div>
+          </div>
+          <div class="chart-box">
+            <canvas id="exitDaily"></canvas>
+          </div>
+        </div>
+
+        <!-- Chegadas geral -->
+        <div class="panel">
+          <div class="chart-title">
+            <h2>Chegadas geral (por dia)</h2>
+            <div class="pill">2 portais de chegada</div>
+          </div>
+          <div class="chart-box">
+            <canvas id="entryDaily"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="two-charts">
+        <div class="panel">
+          <div class="chart-title">
+            <h2>Saídas para o circuito hoje (por plataforma)</h2>
+            <div class="pill">acumulado do dia</div>
+          </div>
+          <div class="chart-box big">
+            <canvas id="exitToday"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="chart-title">
+            <h2>Chegadas na estação Lapa hoje (por plataforma)</h2>
+            <div class="pill">acumulado do dia</div>
+          </div>
+          <div class="chart-box big">
+            <canvas id="entryToday"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  // -------- helpers
+  const fmt = new Intl.NumberFormat('pt-BR');
+  const byId = (id) => document.getElementById(id);
+
+  function msToBR(ms){
+    const d = new Date(ms);
+    return d.toLocaleString('pt-BR', { timeZone: 'America/Bahia' });
+  }
+
+  function buildDayIndex(rows){
+    // rows: [{dia,idPortal,qtd}]
+    const days = [...new Set(rows.map(r => r.dia))].sort();
+    return days;
+  }
+
+  function seriesForPortal(rows, portalId, days){
+    const map = new Map();
+    rows.forEach(r => { if(String(r.idPortal) === String(portalId)) map.set(r.dia, Number(r.qtd||0)); });
+    return days.map(d => map.get(d) ?? 0);
+  }
+
+  // -------- charts
+  const commonOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color: 'rgba(233,238,252,.85)' } },
+      tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmt.format(ctx.raw ?? 0)}` } }
+    },
+    scales: {
+      x: { ticks: { color: 'rgba(233,238,252,.70)' }, grid: { color: 'rgba(255,255,255,.07)' } },
+      y: { ticks: { color: 'rgba(233,238,252,.70)' }, grid: { color: 'rgba(255,255,255,.07)' } }
+    }
+  };
+
+  const commonHOptions = {
+    ...commonOptions,
+    indexAxis: 'y',
+    scales: {
+      x: { ticks: { color: 'rgba(233,238,252,.70)' }, grid: { color: 'rgba(255,255,255,.07)' } },
+      y: { ticks: { color: 'rgba(233,238,252,.70)' }, grid: { color: 'rgba(255,255,255,.07)' } }
+    },
+    plugins: {
+      ...commonOptions.plugins,
+      legend: { display: false }
+    }
+  };
+
+  const exitDailyChart = new Chart(byId('exitDaily'), {
+    type: 'bar',
+    data: { labels: [], datasets: [] },
+    options: commonOptions
+  });
+
+  const entryDailyChart = new Chart(byId('entryDaily'), {
+    type: 'bar',
+    data: { labels: [], datasets: [] },
+    options: commonOptions
+  });
+
+  const exitTodayChart = new Chart(byId('exitToday'), {
+    type: 'bar',
+    data: { labels: [], datasets: [{ label: 'Saídas hoje', data: [] }] },
+    options: commonHOptions
+  });
+
+  const entryTodayChart = new Chart(byId('entryToday'), {
+    type: 'bar',
+    data: { labels: [], datasets: [{ label: 'Chegadas hoje', data: [] }] },
+    options: commonHOptions
+  });
+
+  function applySnapshot(snap){
+    const meta = snap.meta || {};
+    const ts = snap.ts || Date.now();
+
+    byId('status').textContent = `Atualizado: ${msToBR(ts)} • Próxima: ~${meta.poll_seconds || 300}s`;
+    byId('range').textContent = `Período: ${meta.event_start || ''} → ${meta.event_end || ''}`;
+
+    const passToday = snap.today?.passantes_total ?? 0;
+    const passAll = snap.daily?.passantes_total ?? 0;
+    byId('passToday').textContent = fmt.format(passToday);
+    byId('passAll').textContent = fmt.format(passAll);
+
+    const exitsIds = meta.exit_portal_ids || [];
+    const entryIds = meta.entry_portal_ids || [];
+    const exitLabels = meta.exit_labels || exitsIds.map(x => `Saída ${x}`);
+    const entryLabels = meta.entry_labels || entryIds.map(x => `Chegada ${x}`);
+
+    // RIGHT - today horizontal
+    const exitBy = snap.today?.exit_by_portal || {};
+    const entryBy = snap.today?.entry_by_portal || {};
+
+    exitTodayChart.data.labels = exitsIds.map((pid, idx) => exitLabels[idx] || `Saída ${pid}`);
+    exitTodayChart.data.datasets[0].data = exitsIds.map(pid => Number(exitBy[String(pid)] ?? 0));
+    exitTodayChart.update();
+
+    entryTodayChart.data.labels = entryIds.map((pid, idx) => entryLabels[idx] || `Chegada ${pid}`);
+    entryTodayChart.data.datasets[0].data = entryIds.map(pid => Number(entryBy[String(pid)] ?? 0));
+    entryTodayChart.update();
+
+    // LEFT - daily grouped bars (2 portais)
+    const exitDaily = snap.daily?.exit || [];
+    const entryDaily = snap.daily?.entry || [];
+    const daysExit = buildDayIndex(exitDaily);
+    const daysEntry = buildDayIndex(entryDaily);
+
+    exitDailyChart.data.labels = daysExit.map(d => d.slice(5)); // MM-DD
+    exitDailyChart.data.datasets = exitsIds.map((pid, idx) => ({
+      label: exitLabels[idx] || `Saída ${pid}`,
+      data: seriesForPortal(exitDaily, pid, daysExit)
+    }));
+    exitDailyChart.update();
+
+    entryDailyChart.data.labels = daysEntry.map(d => d.slice(5));
+    entryDailyChart.data.datasets = entryIds.map((pid, idx) => ({
+      label: entryLabels[idx] || `Chegada ${pid}`,
+      data: seriesForPortal(entryDaily, pid, daysEntry)
+    }));
+    entryDailyChart.update();
+
+    // subtitles
+    byId('passTodaySub').textContent = `Entradas + saídas (soma dos 4 portais)`;
+    byId('passAllSub').textContent = `Entradas + saídas no período do evento`;
+  }
+
+    // ============================
+  // MODO MANUAL (editar no código)
+  // ============================
+  let USE_MANUAL = false; // true => modo manual (editar MANUAL_DAILY abaixo)
+  // Forçar modo manual via URL: /?manual=1
+  try{ if(new URLSearchParams(location.search).get('manual')==='1') USE_MANUAL = true; }catch(e){}
+
+  // Ajuste aqui os IDs e nomes dos portais
+  const META_MANUAL = {
+    poll_seconds: 300,
+    event_start: '2026-02-12',
+    event_end:   '2026-02-17',
+    exit_portal_ids:  [1, 2], // Saídas (2 portais)
+    entry_portal_ids: [3, 4], // Chegadas (2 portais)
+    exit_labels:  ['Plataforma 1', 'Plataforma 2'],
+    entry_labels: ['Plataforma 1', 'Plataforma 2']
+  };
+
+  // >>> PONTO ÚNICO DE EDIÇÃO <<<
+  // Preencha os valores por DIA no período.
+  // Formato: 'YYYY-MM-DD': { exit: {portalId: qtd}, entry: {portalId: qtd} }
+  const MANUAL_DAILY = {
+    '2026-02-12': { exit: { 1: 10284, 2: 21001 }, entry: { 3: 35009, 4: 12098 } },
+    '2026-02-13': { exit: { 1:  0, 2:  0 }, entry: { 3:  0, 4:  0 } },
+    '2026-02-14': { exit: { 1:  0, 2:  0 }, entry: { 3:  0, 4:  0 } },
+    '2026-02-15': { exit: { 1:  0, 2:  0 }, entry: { 3:  0, 4:  0 } },
+    '2026-02-16': { exit: { 1:  0, 2:  0 }, entry: { 3:  0, 4:  0 } },
+    '2026-02-17': { exit: { 1:  0, 2:  0 }, entry: { 3:  0, 4:  0 } }
+  };
+
+  // Se quiser forçar qual é o "HOJE" no painel (útil em demo)
+  const MANUAL_TODAY = '2026-02-12';
+
+  function zeroFillDay(day, exitIds, entryIds){
+    const base = MANUAL_DAILY[day] || { exit: {}, entry: {} };
+    const exit = {};
+    const entry = {};
+    exitIds.forEach(id => exit[id] = Number(base.exit?.[id] ?? 0));
+    entryIds.forEach(id => entry[id] = Number(base.entry?.[id] ?? 0));
+    return { exit, entry };
+  }
+
+  function dateRange(start, end){
+    const out = [];
+    const a = new Date(start + 'T00:00:00');
+    const b = new Date(end   + 'T00:00:00');
+    for(let d = new Date(a); d <= b; d.setDate(d.getDate()+1)){
+      const iso = d.toISOString().slice(0,10);
+      out.push(iso);
+    }
+    return out;
+  }
+
+  function buildManualSnapshot(){
+    const exitIds = META_MANUAL.exit_portal_ids;
+    const entryIds = META_MANUAL.entry_portal_ids;
+
+    const days = dateRange(META_MANUAL.event_start, META_MANUAL.event_end);
+
+    // Hoje (por portal)
+    const today = MANUAL_TODAY;
+    const todayData = zeroFillDay(today, exitIds, entryIds);
+
+    const today_exit_by_portal = {};
+    const today_entry_by_portal = {};
+    exitIds.forEach(id => today_exit_by_portal[String(id)] = todayData.exit[id]);
+    entryIds.forEach(id => today_entry_by_portal[String(id)] = todayData.entry[id]);
+
+    const passantes_today =
+      exitIds.reduce((s,id)=>s+todayData.exit[id],0) +
+      entryIds.reduce((s,id)=>s+todayData.entry[id],0);
+
+    // Geral por dia (linhas no formato que o chart atual já usa)
+    const exitRows = [];
+    const entryRows = [];
+
+    let passantes_all = 0;
+
+    for(const day of days){
+      const d = zeroFillDay(day, exitIds, entryIds);
+
+      // soma para o "todos os dias"
+      const sumDay =
+        exitIds.reduce((s,id)=>s+d.exit[id],0) +
+        entryIds.reduce((s,id)=>s+d.entry[id],0);
+      passantes_all += sumDay;
+
+      exitIds.forEach(id => exitRows.push({ dia: day, idPortal: id, qtd: d.exit[id] }));
+      entryIds.forEach(id => entryRows.push({ dia: day, idPortal: id, qtd: d.entry[id] }));
+    }
+
+    return {
+      ts: Date.now(),
+      meta: META_MANUAL,
+      today: {
+        passantes_total: passantes_today,
+        exit_by_portal: today_exit_by_portal,
+        entry_by_portal: today_entry_by_portal
+      },
+      daily: {
+        passantes_total: passantes_all,
+        exit: exitRows,
+        entry: entryRows
+      }
+    };
+  }
+
+  // ============================
+  // LOAD: manual ou servidor
+  // ============================
+  async function load(){
+    if(USE_MANUAL){
+      return buildManualSnapshot();
+    }
+    const res = await fetch('/api/semob', { cache: 'no-store' });
+    if(!res.ok) throw new Error(await res.text());
+    return await res.json();
+  }
+
+
+  async function tick(){
+    try{
+      const snap = await load();
+      applySnapshot(snap);
+    }catch(e){
+      byId('status').textContent = 'Falha ao carregar dados do servidor.';
+      console.error(e);
+    }
+  }
+
+  tick();
+  setInterval(tick, 60_000); // UI atualiza a cada 1 min (cache no server é de 5 min)
+</script>
+</body>
+</html>

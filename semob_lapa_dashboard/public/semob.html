@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carnaval — SEMOB — Estação da Lapa</title>
+
+  <!-- Chart.js (lightweight via CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg0:#070A12;
+      --bg1:#0A0F1D;
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.62);
+      --muted2: rgba(255,255,255,.44);
+      --card: rgba(0,0,0,.34);
+      --border: rgba(255,255,255,.10);
+      --shadow: 0 18px 55px rgba(0,0,0,.52);
+      --radius: 18px;
+      --radius2: 22px;
+      --tagGreen:#36D47E;
+      --tagBlue:#4aa3ff;
+      --tagAmber:#f5b940;
+      --tagRed:#ff5c6c;
+      --topbar-h: 70px;
+      --gap: 14px;
+    }
+    *{ box-sizing:border-box; }
+    html, body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 700px at 18% -10%, rgba(76,199,255,.11), transparent 58%),
+        radial-gradient(900px 650px at 78% 0%, rgba(147,88,255,.09), transparent 58%),
+        radial-gradient(900px 650px at 60% 110%, rgba(54,212,126,.06), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+      overflow:hidden;
+    }
+    .app{ height:100%; display:flex; flex-direction:column; }
+
+    .topbar{
+      height: var(--topbar-h);
+      padding: 0 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+      backdrop-filter: blur(10px);
+      gap: 14px;
+    }
+    .top-left{ display:flex; flex-direction:column; gap:4px; }
+    .title{ font-weight: 900; font-size: 16px; letter-spacing: .01em; }
+    .subtitle{ font-size: 12px; color: var(--muted2); }
+
+    .top-right{ display:flex; align-items:center; gap:10px; }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 12px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      color: rgba(255,255,255,.76);
+      font-size: 12px;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+    .dot{
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--tagGreen);
+      box-shadow: 0 0 0 5px rgba(54,212,126,.16);
+    }
+    a.link{ color: rgba(255,255,255,.75); text-decoration:none; }
+    a.link:hover{ text-decoration:underline; }
+
+    .content{
+      height: calc(100% - var(--topbar-h));
+      padding: 14px;
+      overflow:hidden;
+    }
+
+    .split{
+      height: 100%;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap);
+      min-height: 0;
+    }
+
+    .leftPanel{
+      min-height: 0;
+      display:grid;
+      grid-template-rows: auto 1fr 1fr;
+      gap: var(--gap);
+    }
+
+    .rightPanel{
+      min-height: 0;
+      display:grid;
+      grid-template-rows: 1fr 1fr;
+      gap: var(--gap);
+    }
+
+    .cardsRow{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap);
+    }
+
+    .card{
+      border-radius: var(--radius2);
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(900px 220px at 20% 0%, rgba(76,199,255,.10), transparent 55%),
+        rgba(0,0,0,.34);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+      min-height: 0;
+    }
+    .cardHeader{
+      padding: 12px 14px 8px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .cardTitle{
+      font-size: 12px;
+      color: rgba(255,255,255,.70);
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .badge{
+      font-size: 11px;
+      font-weight: 900;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.78);
+      background: rgba(0,0,0,.18);
+      white-space: nowrap;
+    }
+    .cardBody{ padding: 14px; height: calc(100% - 44px); }
+
+    .bigValue{
+      font-size: 34px;
+      font-weight: 950;
+      letter-spacing: .02em;
+      line-height: 1.05;
+    }
+    .bigValue small{
+      font-size: 12px;
+      font-weight: 900;
+      color: rgba(255,255,255,.55);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-left: 8px;
+    }
+    .hint{ margin-top: 6px; font-size: 12px; color: var(--muted2); }
+    .chartWrap{ height: 100%; }
+    canvas{ width: 100% !important; height: 100% !important; }
+    .errorBar{
+      display:none;
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      padding: 10px 12px;
+      background: rgba(255, 92, 108, .14);
+      border: 1px solid rgba(255, 92, 108, .35);
+      color: rgba(255,255,255,.88);
+      border-radius: 14px;
+      font-size: 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    @media (max-width: 1100px){
+      body{ overflow:auto; }
+      .content{ height:auto; }
+      .split{ grid-template-columns: 1fr; }
+      .rightPanel{ grid-template-rows: 380px 380px; }
+      .leftPanel{ grid-template-rows: auto 380px 380px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="top-left">
+        <div class="title">SEMOB — Estação da Lapa — Carnaval</div>
+        <div class="subtitle" id="subtitle">Carregando...</div>
+      </div>
+      <div class="top-right">
+        <div class="pill"><span class="dot"></span> Atualiza a cada <strong id="pollEvery">5 min</strong></div>
+        <div class="pill"><a class="link" href="/logout">Sair</a></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="split">
+        <!-- LEFT -->
+        <div class="leftPanel">
+          <div class="cardsRow">
+            <div class="card">
+              <div class="cardHeader">
+                <div class="cardTitle">Total de passantes hoje</div>
+                <div class="badge" id="badgeHoje">Hoje</div>
+              </div>
+              <div class="cardBody">
+                <div class="bigValue" id="kpiPassantesHoje">—</div>
+                <div class="hint">Somatório de saídas + chegadas (todos os portais) no dia.</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="cardHeader">
+                <div class="cardTitle">Total de passantes (todos os dias)</div>
+                <div class="badge" id="badgeEvento">Carnaval</div>
+              </div>
+              <div class="cardBody">
+                <div class="bigValue" id="kpiPassantesTotal">—</div>
+                <div class="hint">Somatório do período configurado no servidor.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cardHeader">
+              <div class="cardTitle">Saídas geral (por dia)</div>
+              <div class="badge" id="badgeSaidas">2 portais</div>
+            </div>
+            <div class="cardBody">
+              <div class="chartWrap"><canvas id="chartSaidasGeral"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cardHeader">
+              <div class="cardTitle">Chegadas geral (por dia)</div>
+              <div class="badge" id="badgeChegadas">2 portais</div>
+            </div>
+            <div class="cardBody">
+              <div class="chartWrap"><canvas id="chartChegadasGeral"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="rightPanel">
+          <div class="card">
+            <div class="cardHeader">
+              <div class="cardTitle">Saídas hoje (por portal)</div>
+              <div class="badge" id="badgeSaidasHoje">Hoje</div>
+            </div>
+            <div class="cardBody">
+              <div class="chartWrap"><canvas id="chartSaidasHoje"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cardHeader">
+              <div class="cardTitle">Chegadas hoje (por portal)</div>
+              <div class="badge" id="badgeChegadasHoje">Hoje</div>
+            </div>
+            <div class="cardBody">
+              <div class="chartWrap"><canvas id="chartChegadasHoje"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <div class="errorBar" id="errorBar"></div>
+  </div>
+
+<script>
+  const fmt = new Intl.NumberFormat('pt-BR');
+
+  function showError(msg){
+    const el = document.getElementById('errorBar');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(window.__errTimer);
+    window.__errTimer = setTimeout(()=>{ el.style.display='none'; }, 9000);
+  }
+
+  function niceTs(ts){
+    try{
+      const d = new Date(ts);
+      return d.toLocaleString('pt-BR');
+    }catch(e){ return ''; }
+  }
+
+  function mkBarChart(ctx, opts){
+    return new Chart(ctx, {
+      type: 'bar',
+      data: { labels: [], datasets: [{ label: opts.label, data: [] }] },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: { label: (c)=> `${fmt.format(c.parsed.x ?? c.parsed.y ?? 0)}` }
+          }
+        },
+        scales: opts.horizontal ? {
+          x: { ticks: { color: 'rgba(255,255,255,.55)' }, grid: { color: 'rgba(255,255,255,.06)' } },
+          y: { ticks: { color: 'rgba(255,255,255,.75)', font:{ weight:'700' } }, grid: { display:false } }
+        } : {
+          x: { ticks: { color: 'rgba(255,255,255,.55)' }, grid: { color: 'rgba(255,255,255,.06)' } },
+          y: { ticks: { color: 'rgba(255,255,255,.55)' }, grid: { color: 'rgba(255,255,255,.06)' } }
+        },
+        indexAxis: opts.horizontal ? 'y' : 'x'
+      }
+    });
+  }
+
+  const chSaidasHoje = mkBarChart(document.getElementById('chartSaidasHoje'), {label:'Saídas hoje', horizontal:true});
+  const chChegadasHoje = mkBarChart(document.getElementById('chartChegadasHoje'), {label:'Chegadas hoje', horizontal:true});
+  const chSaidasGeral = mkBarChart(document.getElementById('chartSaidasGeral'), {label:'Saídas geral', horizontal:false});
+  const chChegadasGeral = mkBarChart(document.getElementById('chartChegadasGeral'), {label:'Chegadas geral', horizontal:false});
+
+  function setChart(chart, labels, data){
+    chart.data.labels = labels;
+    chart.data.datasets[0].data = data;
+    chart.update();
+  }
+
+  async function loadSnapshot(){
+    const r = await fetch('/api/semob/snapshot', { cache: 'no-store' });
+    if(!r.ok){
+      if(r.status === 401){
+        window.location.href = '/login';
+        return;
+      }
+      throw new Error(`HTTP ${r.status}`);
+    }
+    return await r.json();
+  }
+
+  function render(s){
+    document.getElementById('pollEvery').textContent = `${Math.round((s.meta?.poll_seconds ?? 300)/60)} min`;
+    document.getElementById('subtitle').textContent = `Última atualização: ${niceTs(s.ts)} • Estação da Lapa • Salvador-BA`;
+
+    document.getElementById('kpiPassantesHoje').textContent = fmt.format(s.kpis?.passantes_hoje ?? 0);
+    document.getElementById('kpiPassantesTotal').textContent = fmt.format(s.kpis?.passantes_total ?? 0);
+
+    // Hoje por portal (nomes)
+    setChart(chSaidasHoje, s.today?.saidas?.labels ?? [], s.today?.saidas?.values ?? []);
+    setChart(chChegadasHoje, s.today?.chegadas?.labels ?? [], s.today?.chegadas?.values ?? []);
+
+    // Geral por dia
+    setChart(chSaidasGeral, s.by_day?.labels ?? [], s.by_day?.saidas ?? []);
+    setChart(chChegadasGeral, s.by_day?.labels ?? [], s.by_day?.chegadas ?? []);
+  }
+
+  async function tick(){
+    try{
+      const s = await loadSnapshot();
+      render(s);
+    }catch(e){
+      console.error(e);
+      showError('Falha ao carregar dados do servidor. Verifique banco/VPN e tente novamente.');
+    }
+  }
+
+  tick();
+  setInterval(tick, 30000); // front-end checa a cada 30s; servidor atualiza a cada 5min
+</script>
+</body>
+</html>
